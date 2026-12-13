@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T74 VECTOR Cinema — View from Seat: the screen from A3, then from E7, and E7 + E8 on hold</title>
+<link rel="stylesheet" href="_shared/nocturne.css">
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* the whole seat picker from ../, in Nocturne type; no grid on the app screen */
+  #stage{background:#120C0D}
+  #stage .vc{position:absolute;left:0;top:0;--font:var(--f-text)}
+  body.autoplay #stage :focus-visible{outline:none}
+  body.autoplay #li-cursor{transition:none}   /* visible from frame one, no fade at the loop seam */
+  #li-cursor svg{transform:scale(1.5);transform-origin:4px 3px}   /* the hand stays readable in a phone-sized reel */
+  #li-cursor.down svg{transform:scale(1.3)}
+  .li-ripple{display:none}   /* the response lives in the UI, no ring on the cursor */
+  #stage :is(.vc-ghost,.vc-crumbs button).li-hover{border-color:rgba(255,196,206,.5);color:var(--ink)}
+  #stage .vc-btn.li-hover{filter:brightness(1.08)}
+</style>
+</head>
+<body>
+<div id="stage" data-title="T74 VECTOR Cinema — View from Seat" data-url="veraetogrex-portfolio.github.io/vector-cinema/seat-view">
+  <section class="vc" aria-label="VECTOR Cinema" data-assets="../assets/"></section>
+</div>
+<script src="_shared/stage.js"></script>
+<script src="../script.js"></script>
+<script>
+const app = document.querySelector('.vc').vc;
+const at = (sel, dx = 0, dy = 0) => { const r = Stage.rect([...document.querySelectorAll(sel)].find(e => e.getClientRects().length)); return [r.cx + dx, r.cy + dy]; };
+const OUT_IN = [1478, 330];   // in from the right edge and back out there: frame 0 and frames 671–688 have no cursor
+// four screens on the VECTOR grid: A3 at frame 88 (the camera settles into the seat over 30 frames), E7 at 194 (the camera
+// moves to E7 by 228), Review E7 & E8 at 335, Hold seats at 476, Back to seats at 618; still from 671 (frame 688 = frame 0).
+// The UI answers on the click (the press lands 70 ms before it). Camera keys live in _reels/T74/reel.json.
+const F = f => f * 1000 / 60;
+Stage.init({
+  reset: () => app.reset(),
+  cursorStart: OUT_IN,
+  async demo(s) {
+    const t0 = performance.now() + (s.autoplay ? 35 : 0);   // the reel runner shoots frame 0 40 ms after the demo starts: count frames from frame 0, 5 ms early
+    s.cursor.set(...OUT_IN);
+    await s.until(t0, F(53));
+    await s.move(at('.vc-plan.is-big [data-seat="A3"]', 4, 2), F(88) - F(53) - 70, { arc: .08 });
+    await s.until(t0, F(88) - 70);
+    await s.click(null, { hold: 70 });                    // frame 88: View from A3 — the screen leans away, its near corner leaves the frame
+    await s.until(t0, F(100));
+    await s.move(at('.vc-pv', -300, -10), F(150) - F(100), { arc: .06 });   // to the cut edge of the screen in the photo
+    await s.move(at('[data-pick="E7"]', 6, 4), F(194) - F(150) - 70, { arc: .06 });
+    await s.until(t0, F(194) - 70);
+    await s.click(null, { hold: 70 });                    // frame 194: E7 — the same hall, the camera moves back and to the centre
+    await s.until(t0, F(204));
+    await s.move(at('.vc-pv-inset', -20, -40), F(260) - F(204), { arc: .05 });   // onto the mini plan: the cone now covers the whole screen
+    await s.move(at('[data-review]', 40, 2), F(335) - F(260) - 70, { arc: .05 });
+    await s.until(t0, F(335) - 70);
+    await s.click(null, { hold: 70 });                    // frame 335: Review — E7 and E8, 2 × $12 = $24
+    await s.until(t0, F(345));
+    await s.move(at('.vc-plist li:last-child', 130, 0), F(410) - F(345), { arc: .05 });
+    await s.move(at('[data-hold]', 40, 2), F(476) - F(410) - 70, { arc: .05 });
+    await s.until(t0, F(476) - 70);
+    await s.click(null, { hold: 70 });                    // frame 476: 2 seats held, E7 + E8, the pair on the map
+    await s.until(t0, F(486));
+    await s.move(at('.vc-held-ids', 200, 40), F(560) - F(486), { arc: .05 });
+    await s.move(at('[data-back]', 30, 2), F(618) - F(560) - 70, { arc: .05 });
+    await s.until(t0, F(618) - 70);
+    await s.click(null, { hold: 70 });                    // frame 618: Back to seats — the hold is dropped, the map as it was
+    await s.move(OUT_IN, F(669) - F(618) - 30, { arc: .06 });   // out of the window by frame 669
+    s.cursor.hide();
+    await s.until(t0, F(689));
+  },
+});
+</script>
+</body>
+</html>
